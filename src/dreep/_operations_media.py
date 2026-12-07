@@ -1,4 +1,4 @@
-"""Operations that send or manage media: uploads, processing, listing, deletion.
+"""Operations that send or manage media: uploads and processing.
 
 Each builder validates its arguments, describes the HTTP request, and pairs it
 with the parser for the response. Builders never perform I/O -- that is the
@@ -13,19 +13,17 @@ from typing import Any
 from . import _constants as c
 from . import _transform_constants as t
 from ._files import PreparedFile
-from ._http import Operation, Request, discard
-from ._models import Asset, BackgroundRemovedAsset, ConvertedDocument, MediaPage, PresignedUpload
+from ._http import Operation, Request
+from ._models import Asset, BackgroundRemovedAsset, ConvertedDocument, PresignedUpload
 from ._models_project import OCRResult
-from ._params import check_destination, check_exclusive, wire_body, wire_form, with_wire
+from ._params import check_destination, wire_body, wire_form, with_wire
 from ._transform import normalize_transform, transform_body
 from .types import Transform
 
 __all__ = [
     "op_confirm_upload",
     "op_convert_document",
-    "op_delete_media",
     "op_extract_text",
-    "op_list_media",
     "op_presign_upload",
     "op_remove_background",
     "op_upload",
@@ -50,6 +48,8 @@ def op_upload(
     key: str | None,
     folder_id: str | None,
     auto_create_folders: bool | None,
+    auto_tag: bool | None,
+    auto_index: bool | None,
     transform: Transform | None,
     preset_key: str | None,
 ) -> Operation[Asset]:
@@ -62,7 +62,12 @@ def op_upload(
     form = with_wire(
         normalize_transform(merged),
         wire_form(
-            folder=folder, key=key, folder_id=folder_id, auto_create_folders=auto_create_folders
+            folder=folder,
+            key=key,
+            folder_id=folder_id,
+            auto_create_folders=auto_create_folders,
+            auto_tag=auto_tag,
+            auto_index=auto_index,
         ),
     )
     return Operation(_upload_request(c.Path.UPLOAD, file, form), Asset._from_api)
@@ -77,6 +82,8 @@ def op_presign_upload(
     key: str | None,
     folder_id: str | None,
     auto_create_folders: bool | None,
+    auto_tag: bool | None,
+    auto_index: bool | None,
     format: str | None,
     preset_key: str | None,
     content_hash: str | None,
@@ -94,6 +101,8 @@ def op_presign_upload(
         key=key,
         folder_id=folder_id,
         auto_create_folders=auto_create_folders,
+        auto_tag=auto_tag,
+        auto_index=auto_index,
         format=format,
         preset_key=preset_key,
         content_hash=content_hash,
@@ -108,25 +117,6 @@ def op_confirm_upload(
     body = wire_body(transform=transform_body(transform), preset_key=preset_key)
     request = Request(c.Method.POST, c.Path.upload_confirm(upload_id), json=body)
     return Operation(request, Asset._from_api)
-
-
-def op_list_media(
-    *,
-    page: int | None,
-    limit: int | None,
-    folder: str | None,
-    folder_id: str | None,
-    recursive: bool | None,
-) -> Operation[MediaPage]:
-    check_exclusive(folder=folder, folder_id=folder_id)
-    query = wire_form(
-        page=page, limit=limit, folder=folder, folder_id=folder_id, recursive=recursive
-    )
-    return Operation(Request(c.Method.GET, c.Path.MEDIA, query=query), MediaPage._from_api)
-
-
-def op_delete_media(media_id: str) -> Operation[None]:
-    return Operation(Request(c.Method.DELETE, c.Path.media(media_id)), discard)
 
 
 def op_remove_background(

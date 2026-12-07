@@ -55,6 +55,18 @@ async def test_list_all_media_is_an_async_iterator(make_async_client: MakeClient
     assert [i.id for i in items] == ["a"]
 
 
+async def test_tags_and_search(make_async_client: MakeClient) -> None:
+    rec = Recorder(
+        envelope({"tagStatus": "done", "tags": [{"name": "red", "source": "ai"}]}),
+        envelope({"assets": [{"id": "a", "url": "u", "tags": ["red"], "score": 0.9}]}),
+    )
+    async with make_async_client(rec) as client:
+        tagged = await client.tag_media(ASSET_ID)
+        results = await client.search_media("red", limit=3)
+    assert tagged.tags[0].name == "red"
+    assert (results[0].tags, results[0].score) == (["red"], 0.9)
+
+
 async def test_errors_are_typed(make_async_client: MakeClient) -> None:
     rec = Recorder(httpx.Response(404, json={"message": "gone"}))
     async with make_async_client(rec) as client:

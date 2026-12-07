@@ -19,6 +19,16 @@ from ._models import (
     PresignedUpload,
 )
 from ._models_project import Folder, FolderListing, OCRResult, Preset, SavedTextAsset, Usage
+from ._models_tags import (
+    ImageTag,
+    IndexedMedia,
+    MediaTags,
+    SavedTag,
+    SearchResult,
+    TagCount,
+    TaggedImage,
+    TaggedMedia,
+)
 
 __all__ = [
     "AccessControlType",
@@ -35,8 +45,12 @@ __all__ = [
     "FolderListing",
     "Gravity",
     "ImageFormat",
+    "ImageTag",
+    "IndexStatus",
+    "IndexedMedia",
     "MediaItem",
     "MediaPage",
+    "MediaTags",
     "OCRResult",
     "OutputFormat",
     "Pagination",
@@ -44,7 +58,15 @@ __all__ = [
     "PresignedUpload",
     "Radius",
     "Rotate",
+    "SavedTag",
     "SavedTextAsset",
+    "SearchResult",
+    "TagCount",
+    "TagMatch",
+    "TagSource",
+    "TagStatus",
+    "TaggedImage",
+    "TaggedMedia",
     "TextFormat",
     "Transform",
     "Usage",
@@ -88,6 +110,14 @@ VideoCodec = Literal["h264", "vp8", "vp9", "hevc"]
 #: Pixels, or ``"max"`` for a full circle or pill.
 Radius = int | float | Literal["max"]
 AccessControlType = Literal["public", "private", "signed"]
+#: Where an image's tagging has got to. ``skipped`` means no credit was left.
+TagStatus = Literal["pending", "done", "failed", "skipped"]
+#: Where an image's search indexing has got to.
+IndexStatus = Literal["pending", "done", "failed", "skipped"]
+#: Who added a stored tag: Dreep's AI, or you.
+TagSource = Literal["ai", "manual"]
+#: How :meth:`Dreep.list_media` combines several tags.
+TagMatch = Literal["all", "any"]
 
 
 class Transform(TypedDict, total=False):

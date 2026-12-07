@@ -13,7 +13,16 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Final
 
-__all__ = ["opt_datetime", "opt_int", "opt_str", "to_bool", "to_int", "to_mapping"]
+__all__ = [
+    "opt_datetime",
+    "opt_float",
+    "opt_int",
+    "opt_str",
+    "to_bool",
+    "to_float",
+    "to_int",
+    "to_mapping",
+]
 
 #: ISO-8601 "Zulu" suffix that ``fromisoformat`` rejects before Python 3.11.
 _UTC_SUFFIXES: Final = ("Z", "z")
@@ -43,6 +52,21 @@ def opt_int(value: Any) -> int | None:
 
 def to_int(value: Any) -> int:
     return opt_int(value) or 0
+
+
+def opt_float(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value) if math.isfinite(value) else None
+    if isinstance(value, str):
+        with contextlib.suppress(ValueError):
+            return opt_float(float(value))
+    return None
+
+
+def to_float(value: Any) -> float:
+    return opt_float(value) or 0.0
 
 
 def to_bool(value: Any) -> bool:

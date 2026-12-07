@@ -7,11 +7,12 @@ from __future__ import annotations
 
 from ._async_media import AsyncMediaMixin
 from ._async_project import AsyncProjectMixin
+from ._async_tags import AsyncTagsMixin
 
 __all__ = ["AsyncDreep"]
 
 
-class AsyncDreep(AsyncMediaMixin, AsyncProjectMixin):
+class AsyncDreep(AsyncMediaMixin, AsyncProjectMixin, AsyncTagsMixin):
     """The asynchronous Dreep client.
 
     Safe to share across tasks. Use it as a context manager, or call

@@ -52,6 +52,10 @@ class Asset(ApiModel):
     folder: str | None = None
     project_id: str | None = None
     created_at: datetime | None = None
+    #: Set when the upload asked for ``auto_tag`` and the asset is an image.
+    tag_status: str | None = None
+    #: Set when the upload asked for ``auto_index`` and the asset is an image.
+    index_status: str | None = None
     raw: Mapping[str, Any] = raw_field()
 
 
@@ -70,6 +74,8 @@ class MediaItem(ApiModel):
     folder_id: str | None = None
     folder: str | None = None
     created_at: datetime | None = None
+    #: Images only. The image's tag names, empty when it has none.
+    tags: list[str] = field(default_factory=list)
     raw: Mapping[str, Any] = raw_field()
 
 
@@ -107,6 +113,10 @@ class PresignedUpload(ApiModel):
     content_type: str | None = None
     #: ``True`` when ``content_hash`` matched content Dreep already stores.
     already_exists: bool = False
+    #: ``"pending"`` when the upload asked for ``auto_tag`` and it is an image.
+    tag_status: str | None = None
+    #: ``"pending"`` when the upload asked for ``auto_index`` and it is an image.
+    index_status: str | None = None
     raw: Mapping[str, Any] = raw_field()
 
 
