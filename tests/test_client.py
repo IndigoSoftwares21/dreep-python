@@ -49,6 +49,8 @@ def test_upload_sends_multipart_with_auth_and_transform(make_client: MakeClient)
         filename="hero.jpg",
         folder="marketing/2026",
         auto_create_folders=False,
+        auto_tag=True,
+        auto_index=False,
         transform={"width": 800, "format": "webp", "trim_start": 1.5},
         preset_key="thumb",
     )
@@ -63,6 +65,8 @@ def test_upload_sends_multipart_with_auth_and_transform(make_client: MakeClient)
         "p": "thumb",
         "folder": "marketing/2026",
         "autoCreateFolders": "false",
+        "autoTag": "true",
+        "autoIndex": "false",
     }
     assert b'filename="hero.jpg"' in request.content
     assert (asset.id, asset.size_bytes) == (ASSET_ID, 245000)
@@ -118,19 +122,26 @@ def test_upload_presigned_skips_put_when_content_exists(make_client: MakeClient)
 
 
 def test_list_media_query_and_pagination(make_client: MakeClient) -> None:
-    item = {"id": "a", "url": "u", "sizeBytes": "1"}
+    item = {"id": "a", "url": "u", "sizeBytes": "1", "tags": ["dog", "beach"]}
     rec = Recorder(
         envelope({"assets": [item, item], "pagination": {"page": 1, "limit": 2, "total": 3}}),
         envelope({"assets": [item], "pagination": {"page": 2, "limit": 2, "total": 3}}),
     )
-    items = list(make_client(rec).list_all_media(limit=2, folder="avatars", recursive=True))
+    items = list(
+        make_client(rec).list_all_media(
+            limit=2, folder="avatars", recursive=True, tags=["dog", "beach"], match="any"
+        )
+    )
     assert len(items) == 3
+    assert items[0].tags == ["dog", "beach"]
     assert rec.requests[1].url.params["page"] == "2"
     assert dict(rec.requests[0].url.params) == {
         "folder": "avatars",
         "limit": "2",
+        "match": "any",
         "page": "1",
         "recursive": "true",
+        "tags": "dog,beach",
     }
 
 

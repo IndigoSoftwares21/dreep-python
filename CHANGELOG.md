@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- `tag_image()` (tag a file without storing it), `tag_media()`, `get_media_tags()` and
+  `set_media_tags()`.
+- `list_tags()` with the project's tags and image counts.
+- `index_media()`, `find_similar_media()` and `search_media()` for image search.
+- `auto_tag` and `auto_index` on `upload()` and `presign_upload()`, and in
+  `upload_presigned()`.
+- `MediaItem.tags`, plus `tags` and `match` filters on `list_media()` /
+  `list_all_media()`.
+- Models: `ImageTag`, `SavedTag`, `TagCount`, `TaggedImage`, `MediaTags`, `TaggedMedia`,
+  `IndexedMedia` and `SearchResult`.
+
 ## [0.1.1] - 2026-11-05
 
 ### Fixed

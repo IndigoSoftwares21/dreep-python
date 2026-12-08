@@ -30,6 +30,8 @@ class AsyncUploadsMixin(AsyncCore):
         key: str | None = None,
         folder_id: str | None = None,
         auto_create_folders: bool | None = None,
+        auto_tag: bool | None = None,
+        auto_index: bool | None = None,
         transform: Transform | None = None,
         preset_key: str | None = None,
         timeout: TimeoutArg = NOT_GIVEN,
@@ -46,6 +48,8 @@ class AsyncUploadsMixin(AsyncCore):
             key: Full object key (folder path + filename). Excludes ``folder``.
             folder_id: UUID of an existing folder.
             auto_create_folders: ``False`` to require the folder path to exist.
+            auto_tag: Tag the image in the background once stored. Charged per image.
+            auto_index: Index the image for search once stored. Charged per image.
             preset_key: A saved preset, applied instead of ``transform``.
         """
         with open_file(file, filename=filename, content_type=content_type) as prepared:
@@ -55,6 +59,8 @@ class AsyncUploadsMixin(AsyncCore):
                 key=key,
                 folder_id=folder_id,
                 auto_create_folders=auto_create_folders,
+                auto_tag=auto_tag,
+                auto_index=auto_index,
                 transform=transform,
                 preset_key=preset_key,
             )
@@ -70,6 +76,8 @@ class AsyncUploadsMixin(AsyncCore):
         key: str | None = None,
         folder_id: str | None = None,
         auto_create_folders: bool | None = None,
+        auto_tag: bool | None = None,
+        auto_index: bool | None = None,
         format: str | None = None,
         preset_key: str | None = None,
         content_hash: str | None = None,
@@ -80,6 +88,7 @@ class AsyncUploadsMixin(AsyncCore):
         PUT the bytes to ``upload_url`` with exactly this ``content_type`` and
         ``size_bytes``, then call :meth:`confirm_upload`. Pass the file's hex
         SHA-256 as ``content_hash`` to skip content Dreep already stores.
+        ``auto_tag`` and ``auto_index`` run once the upload is confirmed.
         """
         op = op_presign_upload(
             content_type=content_type,
@@ -89,6 +98,8 @@ class AsyncUploadsMixin(AsyncCore):
             key=key,
             folder_id=folder_id,
             auto_create_folders=auto_create_folders,
+            auto_tag=auto_tag,
+            auto_index=auto_index,
             format=format,
             preset_key=preset_key,
             content_hash=content_hash,
@@ -121,6 +132,8 @@ class AsyncUploadsMixin(AsyncCore):
         key: str | None = None,
         folder_id: str | None = None,
         auto_create_folders: bool | None = None,
+        auto_tag: bool | None = None,
+        auto_index: bool | None = None,
         transform: Transform | None = None,
         preset_key: str | None = None,
         content_hash: str | None = None,
@@ -144,6 +157,8 @@ class AsyncUploadsMixin(AsyncCore):
                 key=key,
                 folder_id=folder_id,
                 auto_create_folders=auto_create_folders,
+                auto_tag=auto_tag,
+                auto_index=auto_index,
                 content_hash=content_hash,
                 timeout=timeout,
             )

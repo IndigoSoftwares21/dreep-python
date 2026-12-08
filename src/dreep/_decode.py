@@ -20,7 +20,16 @@ from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any, TypeGuard, TypeVar, Union
 
-from ._coerce import opt_datetime, opt_int, opt_str, to_bool, to_int, to_mapping
+from ._coerce import (
+    opt_datetime,
+    opt_float,
+    opt_int,
+    opt_str,
+    to_bool,
+    to_float,
+    to_int,
+    to_mapping,
+)
 from ._errors import DreepError
 
 __all__ = ["ApiModel", "camel_case", "raw_field", "wire"]
@@ -54,8 +63,10 @@ def _unexpected(detail: str) -> DreepError:
 
 _SCALARS: dict[Any, _Coerce] = {
     int: to_int,
+    float: to_float,
     bool: to_bool,
     int | None: opt_int,
+    float | None: opt_float,
     str | None: opt_str,
     datetime | None: opt_datetime,
     Mapping[str, Any]: to_mapping,
@@ -84,6 +95,27 @@ def _is_model(hint: Any) -> TypeGuard[type[ApiModel]]:
     return isinstance(hint, type) and issubclass(hint, ApiModel)
 
 
+_LIST_SCALARS: dict[Any, _Coerce] = {
+    str: lambda v: v if isinstance(v, str) else "",
+    int: to_int,
+    float: to_float,
+    bool: to_bool,
+}
+
+
+def _list_coercer(item: Any) -> _Coerce:
+    """Decodes a JSON array. Model items are filtered, scalar items coerced."""
+    if _is_model(item):
+        return lambda v: (
+            [item._from_api(x) for x in v if isinstance(x, Mapping)] if isinstance(v, list) else []
+        )
+    scalar = _LIST_SCALARS.get(item)
+    if scalar is not None:
+        return lambda v: [scalar(x) for x in v] if isinstance(v, list) else []
+    # Mapping items (OCR blocks) and anything unmodelled pass through unchanged.
+    return lambda v: list(v) if isinstance(v, list) else []
+
+
 def _coercer(key: str, hint: Any) -> _Coerce:
     if hint is str:
         return _required_str(key)
@@ -97,13 +129,7 @@ def _coercer(key: str, hint: Any) -> _Coerce:
         nested = inner._from_api
         return lambda v: nested(v) if isinstance(v, Mapping) else None
     if typing.get_origin(hint) is list:
-        (item,) = typing.get_args(hint)
-        item_coerce: _Coerce = (
-            item._from_api if _is_model(item) else (lambda v: v)  # Mapping items pass through
-        )
-        return lambda v: (
-            [item_coerce(x) for x in v if isinstance(x, Mapping)] if isinstance(v, list) else []
-        )
+        return _list_coercer(typing.get_args(hint)[0])
     raise TypeError(f"No decoder for {key!r}: {hint!r}")  # a programming error, caught by tests
 
 

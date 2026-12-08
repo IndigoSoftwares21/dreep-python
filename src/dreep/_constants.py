@@ -38,6 +38,9 @@ class Path:
     BG_REMOVE: Final = "/bg-remove"
     CONVERT: Final = "/convert"
     USAGE: Final = "/usage"
+    IMAGE_TAGGING: Final = "/image-tagging"
+    TAGS: Final = "/tags"
+    MEDIA_SEARCH: Final = "/media/search"
 
     @staticmethod
     def upload_confirm(upload_id: str) -> str:
@@ -46,6 +49,18 @@ class Path:
     @staticmethod
     def media(media_id: str) -> str:
         return f"{Path.MEDIA}/{_segment(media_id)}"
+
+    @staticmethod
+    def media_tags(media_id: str) -> str:
+        return f"{Path.media(media_id)}/tags"
+
+    @staticmethod
+    def media_index(media_id: str) -> str:
+        return f"{Path.media(media_id)}/index"
+
+    @staticmethod
+    def media_similar(media_id: str) -> str:
+        return f"{Path.media(media_id)}/similar"
 
     @staticmethod
     def preset(preset_id: str) -> str:
@@ -122,6 +137,10 @@ ENVELOPE_DATA: Final = "data"
 ASSET_WRAPPER: Final = "asset"
 #: ``GET /presets`` may answer with a bare list or ``{"presets": [...]}``.
 PRESETS_WRAPPER: Final = "presets"
+#: Tag endpoints wrap their list as ``{"tags": [...]}``.
+TAGS_WRAPPER: Final = "tags"
+#: Search endpoints wrap their matches as ``{"assets": [...]}``.
+ASSETS_WRAPPER: Final = "assets"
 #: Literal value of ``parentId`` that asks for root folders only.
 ROOT_PARENT_ID: Final = "null"
 #: Connect timeout ceiling: a dead host should fail fast even for uploads.
@@ -135,3 +154,18 @@ CONNECT_TIMEOUT: Final = 10.0
 PRESET_KEY_PATTERN: Final = re.compile(r"^[a-z0-9_]+$")
 #: Separates path segments in folder paths and object keys.
 PATH_SEPARATOR: Final = "/"
+
+#: Most tags ``list_media`` accepts in one filter.
+MAX_TAGS_FILTER: Final = 10
+#: Most tags ``set_media_tags`` replaces in one call.
+MAX_MEDIA_TAGS: Final = 50
+#: Longest single tag the API stores.
+MAX_TAG_LENGTH: Final = 64
+#: Characters a manually set tag may contain: letters, numbers, spaces, hyphens.
+TAG_PATTERN: Final = re.compile(r"^[A-Za-z0-9 -]+$")
+#: Joins a tag list into the ``tags`` query parameter.
+TAG_SEPARATOR: Final = ","
+#: How ``list_media`` combines several tags.
+TAG_MATCHES: Final = frozenset({"all", "any"})
+#: Longest search description ``search_media`` accepts.
+MAX_SEARCH_LENGTH: Final = 300

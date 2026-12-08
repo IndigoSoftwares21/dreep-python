@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from ._sync_media import MediaMixin
 from ._sync_project import ProjectMixin
+from ._sync_tags import TagsMixin
 
 __all__ = ["Dreep"]
 
 
-class Dreep(MediaMixin, ProjectMixin):
+class Dreep(MediaMixin, ProjectMixin, TagsMixin):
     """The synchronous Dreep client.
 
     Safe to share across tasks. Use it as a context manager, or call

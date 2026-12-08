@@ -6,7 +6,8 @@ import pytest
 
 from dreep import NOT_GIVEN, DreepError
 from dreep._config import ClientConfig, make_timeout, masked_key
-from dreep._operations_media import op_convert_document, op_list_media, op_presign_upload
+from dreep._operations_listing import op_list_media
+from dreep._operations_media import op_convert_document, op_presign_upload
 from dreep._operations_project import op_create_folder, op_create_preset, op_list_folders
 from tests.support import API_KEY
 
@@ -71,7 +72,10 @@ def test_connect_timeout_is_always_bounded() -> None:
             access_control_type=None, default_expiry_seconds=None,
         ),
         lambda: op_list_folders(path="a", parent_id="b", root_only=False),
-        lambda: op_list_media(page=None, limit=None, folder="a", folder_id="b", recursive=None),
+        lambda: op_list_media(
+            page=None, limit=None, folder="a", folder_id="b", recursive=None,
+            tags=None, match=None,
+        ),
         lambda: op_create_preset(key="", name="n", transform={"width": 1}),
         lambda: op_create_preset(key="has-hyphens", name="n", transform={"width": 1}),
         lambda: op_create_preset(key="Upper", name="n", transform={"width": 1}),
@@ -86,11 +90,13 @@ def test_connect_timeout_is_always_bounded() -> None:
         lambda: op_create_preset(key="k", name="n", transform={}),
         lambda: op_presign_upload(
             content_type="", size_bytes=1, filename=None, folder=None, key=None, folder_id=None,
-            auto_create_folders=None, format=None, preset_key=None, content_hash=None,
+            auto_create_folders=None, auto_tag=None, auto_index=None, format=None,
+            preset_key=None, content_hash=None,
         ),
         lambda: op_presign_upload(
             content_type="a/b", size_bytes=0, filename=None, folder=None, key=None, folder_id=None,
-            auto_create_folders=None, format=None, preset_key=None, content_hash=None,
+            auto_create_folders=None, auto_tag=None, auto_index=None, format=None,
+            preset_key=None, content_hash=None,
         ),
         lambda: op_convert_document(
             None, format="", page=None, key=None, folder=None, folder_id=None,  # type: ignore[arg-type]
