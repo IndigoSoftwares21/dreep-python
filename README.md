@@ -36,6 +36,7 @@ Upload, store, transform and deliver images, videos and documents from Python.</
 | **Fully typed** | Ships `py.typed`. Transforms are a `TypedDict` with `Literal` values, so `fit="squish"` fails type-checking before it ships. |
 | **Signed URLs** | Time-limited links for private media, signed exactly as the API reference specifies and tested against the live API. |
 | **Large files without the memory** | `upload_presigned()` streams from disk straight to storage. |
+| **Tags and search** | Tag images on upload or after, filter the library by tag, and find images by look or by description. |
 | **Safe by default** | Only reads are retried. Your API key goes only to the API, and never appears in logs or reprs. |
 | **Lightweight** | One dependency, [`httpx`](https://www.python-httpx.org/). |
 
@@ -298,6 +299,31 @@ if not pdf.is_ready:  # very long documents keep converting in the background
 </details>
 
 <details>
+<summary><strong>Image tags and search</strong></summary>
+
+```python
+# Tag as you upload; the work happens in the background
+asset = client.upload(Path("sneaker.jpg"), auto_tag=True, auto_index=True)
+
+# Or tag a stored image now, and read the tags back
+client.tag_media(asset.id)
+print(client.get_media_tags(asset.id).tags)
+
+# Your own tags replace Dreep's, and stay put
+client.set_media_tags(asset.id, tags=["sneaker", "red", "summer sale"])
+
+# Filter the library by tag, or list the project's tags
+page = client.list_media(tags=["sneaker", "red"], match="any")
+client.list_tags(query="sne")
+
+# Once indexed: look-alikes and plain-language search
+client.find_similar_media(asset.id, limit=8)
+client.search_media("red sneakers on a white background")
+```
+
+</details>
+
+<details>
 <summary><strong>Usage</strong></summary>
 
 ```python
@@ -327,6 +353,12 @@ Runnable scripts are in [`examples/`](examples/).
 | `extract_text(file, …)` | OCR an image or PDF | `POST /ocr` |
 | `fetch_text(asset)` | OCR text of an asset already in Dreep | `GET fetch/{id}?format=txt` |
 | `convert_document(file, format=…)` | Word ↔ PDF, spreadsheets, PDF page to image | `POST /convert` |
+| `tag_image(file, …)` | Tag an image without storing it | `POST /image-tagging` |
+| `tag_media(id)` | Tag a stored image and save the tags | `POST /media/{id}/tags` |
+| `get_media_tags(id)` / `set_media_tags(id, tags=…)` | Read or replace a stored image's tags | `GET` / `PUT /media/{id}/tags` |
+| `list_tags(query=…)` | Project tags with image counts | `GET /tags` |
+| `index_media(id)` | Index an image for similar and text search | `POST /media/{id}/index` |
+| `find_similar_media(id, …)` / `search_media(query, …)` | Look-alike images / search by description | `GET /media/{id}/similar`, `GET /media/search` |
 | `get_usage()` | Storage and object counts | `GET /usage` |
 
 `file` can be `bytes`, a `pathlib.Path`, or a binary file object. A plain `str` is rejected
